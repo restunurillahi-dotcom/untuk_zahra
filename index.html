@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>still_here.js — Untuk Zahra Chintia</title>
+  <style>
+    :root {
+      --bg-1: #0b1018;
+      --bg-2: #151426;
+      --card: rgba(20, 23, 38, 0.93);
+      --border: rgba(196, 167, 231, 0.28);
+      --text: #edf2f7;
+      --muted: #a3a8c3;
+      --accent: #c4a7e7;
+      --lilac-soft: #d8c3f5;
+      --warm: #f6ad55;
+      --green: #7ee2b8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: radial-gradient(circle at top, var(--bg-2), var(--bg-1));
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    canvas#bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .glow {
+      position: fixed;
+      width: 360px;
+      height: 360px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(196, 167, 231, 0.16), transparent 70%);
+      z-index: 0;
+      pointer-events: none;
+      will-change: transform, opacity;
+      animation: breathe 6s ease-in-out infinite;
+    }
+
+    @keyframes breathe {
+      0%, 100% { transform: scale(0.95); opacity: 0.6; }
+      50% { transform: scale(1.1); opacity: 1; }
+    }
+
+    /* Bunga lilac dekoratif di sudut */
+    .lilac-corner {
+      position: fixed;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.72;
+      transform-origin: bottom center;
+      will-change: transform;
+    }
+
+    .lilac-bl {
+      left: -14px;
+      bottom: -10px;
+      width: 155px;
+      animation: swayLeft 7s ease-in-out infinite;
+    }
+
+    .lilac-tr {
+      right: -18px;
+      top: -14px;
+      width: 120px;
+      transform-origin: top center;
+      animation: swayRight 8.5s ease-in-out infinite;
+    }
+
+    @keyframes swayLeft {
+      0%, 100% { transform: rotate(-2deg); }
+      50% { transform: rotate(3.5deg); }
+    }
+
+    @keyframes swayRight {
+      0%, 100% { transform: rotate(176deg); }
+      50% { transform: rotate(182deg); }
+    }
+
+    .terminal {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 580px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+      animation: floatUp 0.7s ease forwards;
+    }
+
+    @keyframes floatUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 16px;
+      background: rgba(11, 16, 24, 0.75);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dot.red { background: #fc8181; }
+    .dot.yellow { background: #f6e05e; }
+    .dot.green { background: #7ee2b8; }
+    .filename { margin-left: 8px; color: var(--lilac-soft); }
+
+    .body {
+      padding: 24px;
+      line-height: 1.75;
+      font-size: 0.95rem;
+    }
+
+    .line {
+      min-height: 1.6em;
+      margin-bottom: 10px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 8px;
+      height: 1.05em;
+      background: var(--accent);
+      vertical-align: middle;
+      margin-left: 3px;
+      animation: blink 0.9s steps(2, start) infinite;
+    }
+
+    @keyframes blink { to { visibility: hidden; } }
+
+    .kw { color: var(--accent); }
+    .str { color: var(--green); }
+    .cm { color: var(--muted); font-style: italic; }
+    .warm { color: var(--warm); }
+
+    .actions {
+      margin-top: 20px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.45s ease;
+    }
+
+    .actions.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: rgba(196, 167, 231, 0.14);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.85rem;
+      padding: 10px 14px;
+      border-radius: 10px;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    button:hover {
+      background: rgba(196, 167, 231, 0.26);
+      transform: translateY(-1px);
+    }
+
+    #extra {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: rgba(11, 16, 24, 0.72);
+      border-left: 3px solid var(--accent);
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .breath-box {
+      margin-top: 14px;
+      display: none;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.86rem;
+      color: var(--lilac-soft);
+    }
+
+    .breath-circle {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: inhaleExhale 8s ease-in-out infinite;
+    }
+
+    @keyframes inhaleExhale {
+      0%, 100% { transform: scale(0.7); opacity: 0.45; }
+      50% { transform: scale(1.35); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bg"></canvas>
+  <div class="glow"></div>
+
+  <!-- Tangkai & bunga lilac SVG -->
+  <svg class="lilac-corner lilac-bl" viewBox="0 0 180 210" fill="none" aria-hidden="true">
+    <path d="M24 205 C45 145, 72 95, 118 32" stroke="#7da38c" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M52 145 C28 135, 18 118, 22 104 C38 110, 48 124, 52 145 Z" fill="#5e826c"/>
+    <path d="M78 96 C104 92, 122 104, 128 120 C110 120, 92 112, 78 96 Z" fill="#5e826c"/>
+    <g fill="#d8c3f5">
+      <circle cx="116" cy="34" r="8"/><circle cx="104" cy="46" r="9"/><circle cx="126" cy="48" r="8.5"/>
+      <circle cx="92" cy="62" r="9.5"/><circle cx="112" cy="64" r="10"/><circle cx="131" cy="67" r="8.5"/>
+      <circle cx="80" cy="82" r="9"/><circle cx="100" cy="84" r="9.5"/><circle cx="118" cy="88" r="8"/>
+    </g>
+    <g fill="#b594df" opacity="0.85">
+      <circle cx="122" cy="39" r="5"/><circle cx="108" cy="55" r="5.5"/><circle cx="96" cy="73" r="5"/>
+    </g>
+  </svg>
+
+  <svg class="lilac-corner lilac-tr" viewBox="0 0 180 210" fill="none" aria-hidden="true">
+    <path d="M35 200 C60 140, 88 92, 124 38" stroke="#7da38c" stroke-width="3.5" stroke-linecap="round"/>
+    <g fill="#cbb2eb">
+      <circle cx="122" cy="42" r="8.5"/><circle cx="108" cy="58" r="9.5"/><circle cx="128" cy="62" r="8"/>
+      <circle cx="96" cy="78" r="9"/><circle cx="116" cy="82" r="8.5"/>
+    </g>
+  </svg>
+
+  <main class="terminal">
+    <div class="topbar">
+      <span class="dot red"></span>
+      <span class="dot yellow"></span>
+      <span class="dot green"></span>
+      <span class="filename">still_here.js</span>
+    </div>
+
+    <div class="body">
+      <div id="output"></div>
+
+      <div class="actions" id="actions">
+        <button type="button" id="btn-capek">Lagi capek banget</button>
+        <button type="button" id="btn-napas">Temani tarik napas</button>
+        <button type="button" id="btn-ulang">Putar ulang</button>
+      </div>
+
+      <div id="extra"></div>
+
+      <div class="breath-box" id="breath-box">
+        <span class="breath-circle"></span>
+        <span id="breath-text">Tarik napas pelan...</span>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const NAMA_SAHABAT = "ZAHRA CHINTIA";
+
+    const lines = [
+      { html: `<span class="cm">// dijalankan khusus untuk kamu</span>` },
+      { html: `<span class="kw">const</span> penerima = <span class="str">"${NAMA_SAHABAT}"</span>;` },
+      { html: `<span class="kw">let</span> status = <span class="str">"tidak sendirian"</span>;` },
+      { html: `` },
+      { html: `<span class="warm">console</span>.log(<span class="str">"Perlakuan orang lain nggak pernah menentukan nilai dirimu."</span>);` },
+      { html: `<span class="cm">// Lu nggak harus kuat terus, dan nggak harus hadapin semuanya sendiri. Ingat di sini masih ada gue yang bisa lu jadikan tempat cerita, please bagi cerita apa pun itu ke gue.</span>` },
+      { html: `<span class="cm">// Tubuh lu bukan tempat buat menanggung luka dari orang lain. Kalau pun lu nggak punya teman yang lain, lu masih bisa jadikan gue sahabat dan teman sekaligus; hidup lu, lu yang tentukan.</span>` },
+      { html: `` },
+      { html: `<span class="kw">if</span> (hariIniTerasaBerat) { <span class="str">bertahanSatuJamLagi()</span>; }` },
+      { html: `<span class="kw">return</span> <span class="str">"Gue masih di sini buat dengerin cerita lu."</span>;` }
+    ];
+
+    const outputEl = document.getElementById("output");
+    const actionsEl = document.getElementById("actions");
+    const extraEl = document.getElementById("extra");
+    const breathBox = document.getElementById("breath-box");
+    const breathText = document.getElementById("breath-text");
+
+    let runToken = 0;
+    let timeouts = [];
+
+    function clearTimers() {
+      timeouts.forEach(clearTimeout);
+      timeouts = [];
+    }
+
+    function schedule(fn, delay) {
+      const id = setTimeout(fn, delay);
+      timeouts.push(id);
+    }
+
+    function typeLines() {
+      clearTimers();
+      const token = ++runToken;
+      outputEl.innerHTML = "";
+      actionsEl.classList.remove("show");
+      extraEl.style.display = "none";
+      breathBox.style.display = "none";
+
+      let i = 0;
+
+      function nextLine() {
+        if (token !== runToken) return;
+        if (i >= lines.length) {
+          actionsEl.classList.add("show");
+          return;
+        }
+
+        const lineEl = document.createElement("div");
+        lineEl.className = "line";
+        outputEl.appendChild(lineEl);
+
+        const raw = lines[i].html;
+        const temp = document.createElement("div");
+        temp.innerHTML = raw;
+        const plain = temp.textContent;
+
+        let j = 0;
+        const cursor = document.createElement("span");
+        cursor.className = "cursor";
+
+        function step() {
+          if (token !== runToken) return;
+          if (j <= plain.length) {
+            lineEl.textContent = plain.slice(0, j);
+            lineEl.appendChild(cursor);
+            j++;
+            schedule(step, plain[j - 1] === " " ? 12 : 18);
+          } else {
+            lineEl.innerHTML = raw || "&nbsp;";
+            i++;
+            schedule(nextLine, plain.length === 0 ? 140 : 220);
+          }
+        }
+
+        step();
+      }
+
+      nextLine();
+    }
+
+    document.getElementById("btn-capek").addEventListener("click", () => {
+      breathBox.style.display = "none";
+      extraEl.style.display = "block";
+      extraEl.textContent =
+        `${NAMA_SAHABAT}, nggak apa-apa kalau hari ini belum ada yang selesai. ` +
+        `Kalau pikiran lu lagi ramai atau muncul dorongan buat nyakitin diri, ` +
+        `coba berhenti sebentar, minum air, dan kabarin gue atau cowok lu / orang terdekat yang bisa nemenin lu.`;
+    });
+
+    let breathTimer = null;
+    document.getElementById("btn-napas").addEventListener("click", () => {
+      extraEl.style.display = "none";
+      breathBox.style.display = "flex";
+      let phase = true;
+      breathText.textContent = "Tarik napas pelan... (4 detik)";
+      clearInterval(breathTimer);
+      breathTimer = setInterval(() => {
+        phase = !phase;
+        breathText.textContent = phase
+          ? "Tarik napas pelan... (4 detik)"
+          : "Hembuskan pelan... (4 detik)";
+      }, 4000);
+    });
+
+    document.getElementById("btn-ulang").addEventListener("click", () => {
+      clearInterval(breathTimer);
+      typeLines();
+    });
+
+    // Kelopak lilac jatuh + bintang lembut
+    const canvas = document.getElementById("bg");
+    const ctx = canvas.getContext("2d");
+    let petals = [];
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      canvas.width = Math.floor(window.innerWidth * dpr);
+      canvas.height = Math.floor(window.innerHeight * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    for (let i = 0; i < 26; i++) {
+      petals.push({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        rx: Math.random() * 4.5 + 3,
+        ry: Math.random() * 2.5 + 1.8,
+        vy: Math.random() * 0.45 + 0.22,
+        vx: (Math.random() - 0.5) * 0.35,
+        angle: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 0.02,
+        alpha: Math.random() * 0.45 + 0.25
+      });
+    }
+
+    function drawPetals() {
+      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      for (const p of petals) {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.angle);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, p.rx, p.ry, 0, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(216, 195, 245, ${p.alpha})`;
+        ctx.fill();
+        ctx.restore();
+
+        p.y += p.vy;
+        p.x += p.vx + Math.sin(p.angle) * 0.25;
+        p.angle += p.spin;
+
+        if (p.y > window.innerHeight + 12) {
+          p.y = -12;
+          p.x = Math.random() * window.innerWidth;
+        }
+      }
+      requestAnimationFrame(drawPetals);
+    }
+
+    drawPetals();
+    typeLines();
+  </script>
+</body>
+</html>
